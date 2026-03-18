@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KeepWise AI | The Future of Retention</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8f9fa; }
+        
+        /* --- HERO SECTION --- */
+        .hero {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: white; padding: 120px 0 160px; /* Extra padding bottom for overlap */
+            clip-path: polygon(0 0, 100% 0, 100% 90%, 0 100%);
+        }
+        .btn-brand {
+            background-color: #ffffff; color: #0f2027; font-weight: 700; padding: 12px 30px;
+            border-radius: 50px; transition: transform 0.3s;
+        }
+        .btn-brand:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+
+        /* --- FEATURE CARDS (The Grid) --- */
+        .feature-card {
+            border: none; border-radius: 20px; padding: 40px; background: white;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05); transition: all 0.3s; height: 100%;
+        }
+        .feature-card:hover { transform: translateY(-10px); box-shadow: 0 25px 50px rgba(0,0,0,0.1); }
+        .icon-box {
+            width: 70px; height: 70px; background: #eef2f5; border-radius: 15px;
+            display: flex; align-items: center; justify-content: center; font-size: 28px; color: #203a43; margin-bottom: 25px;
+        }
+
+        /* --- TIMELINE (The Future Scope) --- */
+        .timeline-section { position: relative; padding: 80px 0; background: white; }
+        .timeline-steps { display: flex; justify-content: center; flex-wrap: wrap; position: relative; }
+        
+        /* The Connecting Line */
+        .timeline-steps::before {
+            content: ""; position: absolute; top: 50px; left: 15%; right: 15%;
+            height: 4px; background: #e9ecef; z-index: 1;
+        }
+
+        .timeline-step {
+            position: relative; z-index: 2; text-align: center; width: 25%; min-width: 250px; padding: 0 15px;
+        }
+
+        .step-circle {
+            width: 100px; height: 100px; background: white; border: 4px solid #e9ecef;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 25px; font-size: 2rem; color: #203a43; transition: all 0.3s;
+        }
+
+        .timeline-step:hover .step-circle {
+            border-color: #203a43; background: #203a43; color: white; transform: scale(1.1);
+        }
+
+        /* Responsive Fixes */
+        @media (max-width: 991px) {
+            .timeline-steps::before { display: none; } /* Hide line on mobile */
+            .timeline-step { width: 100%; margin-bottom: 40px; }
+            .hero { padding-bottom: 100px; clip-path: none; }
+            .features-container { margin-top: 0 !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top" style="background: rgba(15, 32, 39, 0.95); backdrop-filter: blur(10px);">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#"><i class="fa-solid fa-brain me-2"></i> KeepWise AI</a>
+            <div class="ms-auto">
+                <a href="/login" class="btn btn-outline-light rounded-pill px-4">Login</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero text-center">
+        <div class="container">
+            <div class="badge bg-white bg-opacity-10 px-3 py-2 rounded-pill mb-4 border border-white border-opacity-25">
+                <large class="text-uppercase ls-1 fw-bold">Final Year Project 2026</large>
+            </div>
+            <h1 class="display-3 fw-bold mb-4">Predict. Prevent. Protect.</h1>
+            <p class="lead mb-5 opacity-75 mx-auto" style="max-width: 700px;">
+                The enterprise standard for AI-driven workforce retention. 
+                Detect burnout before it happens using secure, role-based intelligence.
+            </p>
+            <a href="/login" class="btn btn-brand">Get Started <i class="fa fa-arrow-right ms-2"></i></a>
+        </div>
+    </header>
+
+    <section class="container features-container" style="margin-top: -100px; position: relative; z-index: 5;">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="feature-card">
+                    <div class="icon-box"><i class="fa-solid fa-chart-line"></i></div>
+                    <h4>Predictive Analytics</h4>
+                    <p class="text-muted">Our Random Forest model analyzes 7+ distinct vectors to calculate flight risk with 92% accuracy.</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="feature-card">
+                    <div class="icon-box"><i class="fa-solid fa-lock"></i></div> <h4>Role-Based Privacy</h4>
+                    <p class="text-muted">Managers see productivity. HR sees sentiment. A firewall for your employees' privacy.</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="feature-card">
+                    <div class="icon-box"><i class="fa-solid fa-comment-medical"></i></div>
+                    <h4>AI Prescriptions</h4>
+                    <p class="text-muted">Don't just see the problem. Get actionable, AI-generated advice on how to retain top talent.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="timeline-section mt-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h6 class="text-uppercase text-primary fw-bold small">The Evolution</h6>
+                <h2 class="fw-bold display-6">Product Roadmap</h2>
+                <p class="text-muted">Our vision for the next generation of KeepWise.</p>
+            </div>
+
+            <div class="timeline-steps">
+                
+                <div class="timeline-step">
+                    <div class="step-circle shadow-sm">
+                        <i class="fa-brands fa-slack"></i>
+                    </div>
+                    <h5 class="fw-bold">Phase 1: Integration</h5>
+                    <p class="text-muted small">Direct API connectors for Slack & Teams to analyze sentiment in real-time without manual logging.</p>
+                </div>
+
+                <div class="timeline-step">
+                    <div class="step-circle shadow-sm">
+                        <i class="fa-solid fa-brain"></i>
+                    </div>
+                    <h5 class="fw-bold">Phase 2: Deep Learning</h5>
+                    <p class="text-muted small">Upgrading from Random Forest to LSTM Neural Networks to detect mood trends weeks in advance.</p>
+                </div>
+
+                <div class="timeline-step">
+                    <div class="step-circle shadow-sm">
+                        <i class="fa-solid fa-eye"></i>
+                    </div>
+                    <h5 class="fw-bold">Phase 3: Vision AI</h5>
+                    <p class="text-muted small">Using Computer Vision (OpenCV) to detect visual signs of fatigue during video calls.</p>
+                </div>
+
+                <div class="timeline-step">
+                    <div class="step-circle shadow-sm">
+                        <i class="fa-solid fa-globe"></i>
+                    </div>
+                    <h5 class="fw-bold">Phase 4: Global Scale</h5>
+                    <p class="text-muted small">Deploying multi-tenant architecture to support 10,000+ users across global timezones.</p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <footer class="text-center py-4 bg-light border-top mt-5">
+        <div class="container">
+            <p class="mb-0 text-muted small">&copy; 2026 KeepWise AI. Designed for Final Year Project.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

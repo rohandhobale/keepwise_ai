@@ -1,0 +1,14 @@
+# Python environment
+__pycache__/
+venv/
+env/
+*.pyc
+
+# Database (Keeps your local test data private)
+keepwise_v2.db
+
+# Uploaded audio files (Prevents pushing heavy voice notes)
+static/uploads/*.wav
+
+# OS generated files
+.DS_Store

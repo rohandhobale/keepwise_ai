@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Admin | KeepWise AI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { background-color: #f4f7f6; font-family: 'Inter', sans-serif; }
+        
+        /* Sidebar Styling */
+        .sidebar { width: 260px; height: 100vh; position: fixed; background: #0f2027; color: white; padding: 30px 20px; z-index: 1000; }
+        
+        /* Nav Item Styles */
+        .nav-item-custom {
+            display: flex; align-items: center; padding: 12px 15px; color: rgba(255,255,255,0.7);
+            border-radius: 12px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s; font-weight: 500;
+        }
+        .nav-item-custom:hover { background-color: rgba(255,255,255,0.1); color: white; transform: translateX(5px); }
+        .nav-item-custom.active { background-color: white; color: #0f2027; font-weight: 700; }
+        .nav-item-custom i { width: 25px; }
+
+        .main-content { margin-left: 260px; padding: 40px; }
+        
+        /* Cards & UI Elements */
+        .stat-card { background: white; border-radius: 16px; padding: 25px; border: none; box-shadow: 0 4px 20px rgba(0,0,0,0.02); transition: transform 0.2s; position: relative; overflow: hidden; }
+        .stat-card:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        .bg-icon { position: absolute; bottom: -10px; right: -10px; font-size: 5rem; opacity: 0.05; transform: rotate(-15deg); }
+        
+        .table-card { border-radius: 16px; overflow: hidden; border: none; box-shadow: 0 4px 20px rgba(0,0,0,0.02); background: white; }
+        .badge-ai { font-size: 0.75em; padding: 6px 12px; border-radius: 20px; letter-spacing: 0.5px; }
+        
+        /* Activity Feed */
+        .activity-item { border-left: 2px solid #e9ecef; padding-left: 15px; padding-bottom: 20px; position: relative; }
+        .activity-item::before { content: ''; position: absolute; left: -6px; top: 0; width: 10px; height: 10px; border-radius: 50%; background: #0f2027; }
+        .activity-item:last-child { padding-bottom: 0; border-left: 2px solid transparent; }
+    </style>
+</head>
+<body>
+    
+    <div class="sidebar">
+        <h4 class="fw-bold mb-5 px-2"><i class="fa-solid fa-brain me-2"></i> KeepWise</h4>
+        
+        <div class="nav flex-column">
+            <div class="nav-item-custom active" id="nav-overview" onclick="showSection('overview')">
+                <i class="fa fa-chart-pie"></i> Overview
+            </div>
+            <div class="nav-item-custom" id="nav-workforce" onclick="showSection('workforce')">
+                <i class="fa fa-users"></i> Workforce
+            </div>
+            <div class="nav-item-custom" onclick="downloadReport()">
+                <i class="fa fa-download"></i> Reports
+            </div>
+        </div>
+        
+        <div class="mt-auto pt-5">
+            <div class="p-3 bg-white bg-opacity-10 rounded-3 mb-3">
+                <small class="text-white-50 d-block mb-1">System Status</small>
+                <div class="d-flex align-items-center">
+                    <div class="spinner-grow spinner-grow-sm text-success me-2"></div>
+                    <span class="fw-bold small">Online & AI Active</span>
+                </div>
+            </div>
+            <a href="/logout" class="btn btn-outline-light w-100 rounded-pill">Logout</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        
+        <div class="d-flex justify-content-between align-items-center mb-5">
+            <div>
+                <h2 class="fw-bold text-dark mb-1">HR Command Center</h2>
+                <p class="text-muted mb-0">Real-time attrition monitoring and insights.</p>
+            </div>
+            <div class="d-flex gap-3">
+                <button class="btn btn-dark shadow-sm rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#addManagerModal">
+                    <i class="fa fa-user-plus me-2"></i>Add Manager
+                </button>
+                <div class="bg-white px-4 py-2 rounded-pill shadow-sm fw-bold border d-flex align-items-center">
+                    <div class="bg-success rounded-circle me-2" style="width: 8px; height: 8px;"></div> Admin
+                </div>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                {% if category == 'credential' %}
+                <div class="alert alert-success border-0 shadow-sm mb-4">
+                    <h5 class="fw-bold"><i class="fa fa-key me-2"></i>Manager Created</h5>
+                    <p class="mb-0">{{ message }}</p>
+                </div>
+                {% else %}
+                <div class="alert alert-{{ category }} border-0 shadow-sm mb-4">{{ message }}</div>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <div id="overview-view">
+            <div class="row g-4 mb-4">
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card h-100 border-start border-4 border-danger">
+                        <i class="fa fa-triangle-exclamation bg-icon text-danger"></i>
+                        <div class="d-flex flex-column justify-content-between h-100">
+                            <div>
+                                <p class="text-muted fw-bold small text-uppercase mb-2">High Risk Employees</p>
+                                <h2 class="display-4 fw-bold text-dark mb-0">{{ high }}</h2>
+                            </div>
+                            <div class="mt-2">
+                                <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill"><i class="fa fa-arrow-up me-1"></i>Critical</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card h-100 border-start border-4 border-success">
+                        <i class="fa fa-shield-heart bg-icon text-success"></i>
+                        <div class="d-flex flex-column justify-content-between h-100">
+                            <div>
+                                <p class="text-muted fw-bold small text-uppercase mb-2">Safe Zone</p>
+                                <h2 class="display-4 fw-bold text-dark mb-0">{{ low }}</h2>
+                            </div>
+                            <div class="mt-2">
+                                <span class="badge bg-success bg-opacity-10 text-success rounded-pill">Stable</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card h-100 d-flex flex-column align-items-center justify-content-center position-relative">
+                        <p class="text-muted fw-bold small text-uppercase mb-2 align-self-start w-100">Risk Distribution</p>
+                        <div style="height: 100px; width: 100px; position: relative;">
+                            <canvas id="miniChart"></canvas>
+                        </div>
+                        <div class="position-absolute text-center" style="top: 55%; left: 50%; transform: translate(-50%, -50%); pointer-events: none;">
+                            <span class="h6 fw-bold text-dark mb-0 d-block">{{ high + low }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <p class="text-muted fw-bold small text-uppercase mb-0">Live Activity</p>
+                            <span class="badge bg-light text-dark border">Recent</span>
+                        </div>
+                        <div class="small">
+                            <div class="activity-item">
+                                <span class="fw-bold text-dark d-block">Risk Spike Detected</span> 
+                                <span class="text-muted small">User #3 • Just now</span>
+                            </div>
+                            <div class="activity-item">
+                                <span class="fw-bold text-dark d-block">System Scan</span> 
+                                <span class="text-muted small">Completed • 2m ago</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card table-card border-0 shadow-sm">
+                <div class="card-header bg-white py-3 px-4 border-bottom">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-danger bg-opacity-10 text-danger rounded p-2 me-3">
+                            <i class="fa fa-bell"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold text-dark mb-0">Critical Attention Needed</h5>
+                            <p class="small text-muted mb-0">Employees with >60% probability of attrition</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="ps-4 text-uppercase small text-muted fw-bold border-0 py-3">Employee</th>
+                                <th class="text-uppercase small text-muted fw-bold border-0">Risk Level</th>
+                                <th class="text-uppercase small text-muted fw-bold border-0">AI Recommendation</th>
+                                <th class="text-end pe-4 text-uppercase small text-muted fw-bold border-0">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for emp in employees if emp.risk_score > 0.6 %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-dark text-white rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm" style="width: 35px; height: 35px; font-weight: 600;">
+                                            {{ emp.user_id }}
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-dark">User #{{ emp.user_id }}</div>
+                                            <div class="small text-muted">ID: KW-{{ emp.id }}09</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="progress flex-grow-1 me-3" style="height: 6px; width: 80px; background-color: #ffe5e5;">
+                                            <div class="progress-bar bg-danger" style="width: {{ emp.risk_score * 100 }}%"></div>
+                                        </div>
+                                        <span class="fw-bold text-danger">{{ (emp.risk_score * 100)|round }}%</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border border-secondary fw-normal">
+                                        {{ emp.recommendation }}
+                                    </span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <button class="btn btn-sm btn-outline-dark rounded-pill px-3">Details</button>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center py-5">
+                                    <div class="text-muted opacity-25 mb-2"><i class="fa fa-check-circle fa-3x"></i></div>
+                                    <h6 class="fw-bold text-muted">All Clear</h6>
+                                    <p class="small text-muted mb-0">No critical risk employees found at this moment.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="workforce-view" class="d-none">
+            <div class="card table-card">
+                <div class="card-header bg-white py-3 px-4 border-bottom">
+                    <div class="row align-items-center">
+                        <div class="col-md-6"><h5 class="mb-0 fw-bold">Full Workforce Directory</h5></div>
+                        <div class="col-md-6 text-end d-flex gap-2 justify-content-end">
+                            <input type="text" id="searchInput" class="form-control form-control-sm w-50" placeholder="Search by ID or Dept..." onkeyup="filterTable()">
+                            <button onclick="downloadReport()" class="btn btn-sm btn-light border"><i class="fa fa-download me-2"></i>Export</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle" id="riskTable">
+                        <thead class="bg-light text-muted small text-uppercase">
+                            <tr>
+                                <th class="ps-4 py-3">Employee</th>
+                                <th>Role</th>
+                                <th>Dept</th>
+                                <th>Work Metrics</th>
+                                <th>Sentiment</th>
+                                <th>Risk Score</th>
+                                <th>AI Recommendation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for emp in employees %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-light rounded-circle p-2 me-3 text-primary"><i class="fa fa-user"></i></div>
+                                        <div><div class="fw-bold">User #{{ emp.user_id }}</div><div class="small text-muted">ID: KW-{{ emp.id }}</div></div>
+                                    </div>
+                                </td>
+                                <td>{% if emp.role_display == 'Manager' %}<span class="badge bg-dark text-white border"><i class="fa fa-crown me-1 text-warning"></i> Manager</span>{% else %}<span class="badge bg-light text-dark border">Employee</span>{% endif %}</td>
+                                <td><span class="text-muted fw-medium">{{ emp.dept_display }}</span></td>
+                                <td><div class="small"><div class="mb-1"><i class="fa fa-folder text-muted me-2"></i> {{ emp.number_project }} Projects</div><div class="{{ 'text-danger fw-bold' if emp.average_montly_hours > 240 else 'text-muted' }}"><i class="fa fa-clock me-2"></i> {{ emp.average_montly_hours }} Hours</div></div></td>
+                                <td>{% if emp.avg_sentiment > 0.1 %}<span class="badge bg-success bg-opacity-10 text-success rounded-pill">Positive</span>{% elif emp.avg_sentiment < -0.1 %}<span class="badge bg-danger bg-opacity-10 text-danger rounded-pill">Negative</span>{% else %}<span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill">Neutral</span>{% endif %}</td>
+                                <td><div class="d-flex align-items-center"><div class="progress flex-grow-1 me-3" style="height: 6px; width: 100px; background-color: #e9ecef;"><div class="progress-bar {{ 'bg-danger' if emp.risk_score > 0.5 else 'bg-success' }}" style="width: {{ emp.risk_score * 100 }}%"></div></div><span class="small fw-bold">{{ (emp.risk_score * 100)|round }}%</span></div></td>
+                                <td><span class="badge border badge-ai {{ 'bg-danger text-white border-danger' if 'Burnout' in emp.recommendation else 'bg-light text-dark border-secondary' }}">{{ emp.recommendation }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="addManagerModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow">
+                    <div class="modal-header border-0 pb-0"><h5 class="modal-title fw-bold">Create New Manager</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+                    <div class="modal-body p-4">
+                        <form method="POST">
+                            <input type="hidden" name="add_manager" value="true">
+                            <div class="mb-3"><label class="form-label small fw-bold text-muted">Username</label><input type="text" name="username" class="form-control" required></div>
+                            <div class="mb-3"><label class="form-label small fw-bold text-muted">Department</label><select name="department" class="form-select"><option>Engineering</option><option>Sales</option><option>HR</option></select></div>
+                            <div class="mb-3"><label class="form-label small fw-bold text-muted">Designation</label><input type="text" name="designation" class="form-control"></div>
+                            <div class="row mb-4"><div class="col"><input type="text" name="mobile" class="form-control" placeholder="Mobile"></div><div class="col"><input type="text" name="location" class="form-control" placeholder="Location"></div></div>
+                            <button type="submit" class="btn btn-dark w-100 rounded-pill">Create Manager</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    
+    <script>
+        // 1. Navigation Logic
+        function showSection(sectionId) {
+            document.getElementById('overview-view').classList.add('d-none');
+            document.getElementById('workforce-view').classList.add('d-none');
+            document.getElementById('nav-overview').classList.remove('active');
+            document.getElementById('nav-workforce').classList.remove('active');
+
+            document.getElementById(sectionId + '-view').classList.remove('d-none');
+            document.getElementById('nav-' + sectionId).classList.add('active');
+        }
+
+        // 2. Search Filter Logic
+        function filterTable() {
+            var input, filter, table, tr, td, i, txtValue;
+            input = document.getElementById("searchInput");
+            filter = input.value.toUpperCase();
+            table = document.getElementById("riskTable");
+            tr = table.getElementsByTagName("tr");
+
+            for (i = 0; i < tr.length; i++) {
+                tdId = tr[i].getElementsByTagName("td")[0];
+                tdDept = tr[i].getElementsByTagName("td")[2];
+                if (tdId || tdDept) {
+                    if (tdId.textContent.toUpperCase().indexOf(filter) > -1 || tdDept.textContent.toUpperCase().indexOf(filter) > -1) {
+                        tr[i].style.display = "";
+                    } else {
+                        tr[i].style.display = "none";
+                    }
+                }
+            }
+        }
+
+        // 3. Chart & Download
+        new Chart(document.getElementById('miniChart'), { type: 'doughnut', data: { datasets: [{ data: [{{ high }}, {{ low }}], backgroundColor: ['#dc3545', '#198754'], borderWidth: 0 }] }, options: { cutout: '75%', plugins: { legend: { display: false }, tooltip: { enabled: false } } } });
+        function downloadReport() { /* ... Same Download Logic ... */ }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Manager Portal | KeepWise AI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #f4f7f6; font-family: 'Inter', sans-serif; }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 260px; height: 100vh; position: fixed; left: 0; top: 0;
+            background: white; border-right: 1px solid #eef2f5; padding: 20px; z-index: 1000;
+        }
+        .main-content { margin-left: 260px; padding: 30px; }
+        
+        .sidebar-brand { font-size: 1.2rem; font-weight: 700; color: #0f2027; margin-bottom: 40px; }
+        .nav-item-custom {
+            display: flex; align-items: center; padding: 12px 15px; color: #6c757d;
+            border-radius: 12px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s; font-weight: 500;
+        }
+        .nav-item-custom:hover { background-color: #f8f9fa; color: #0f2027; }
+        .nav-item-custom.active { background-color: #0f2027; color: white; }
+        .nav-item-custom i { width: 25px; }
+
+        .card { border: none; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
+        
+        /* Profile Styles */
+        .profile-header-bg { background: linear-gradient(135deg, #203a43, #2c5364); height: 150px; border-radius: 16px 16px 0 0; }
+        .profile-avatar {
+            width: 120px; height: 120px; background: white; border-radius: 50%; border: 5px solid white;
+            position: absolute; top: 90px; left: 40px; display: flex; align-items: center; justify-content: center;
+            font-size: 3rem; color: #203a43; box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-brain me-2 text-primary"></i> KeepWise
+        </div>
+        <div class="nav flex-column">
+            <div class="nav-item-custom active" id="nav-team" onclick="showSection('team')">
+                <i class="fa fa-users"></i> Team Management
+            </div>
+            <div class="nav-item-custom" id="nav-profile" onclick="showSection('profile')">
+                <i class="fa fa-id-badge"></i> My Profile
+            </div>
+        </div>
+        <div class="mt-auto pt-5" style="position: absolute; bottom: 30px; width: 220px;">
+            <a href="/logout" class="btn btn-outline-danger w-100 rounded-pill fw-bold">Logout</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <nav class="navbar mb-4">
+            <div class="container-fluid px-0">
+                <h4 class="fw-bold mb-0">Manager Portal</h4>
+                <span class="text-muted small ms-auto">Department: <strong>{{ user.department }}</strong></span>
+            </div>
+        </nav>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                {% if category == 'credential' %}
+                <div class="alert alert-success border-0 shadow-sm mb-4">
+                    <h5 class="fw-bold"><i class="fa fa-key me-2"></i>New Employee Credentials</h5>
+                    <p class="mb-0">{{ message }}</p>
+                    <small class="text-muted">Please copy and share these details with the employee securely.</small>
+                </div>
+                {% else %}
+                <div class="alert alert-{{ category }} border-0 shadow-sm">{{ message }}</div>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <div id="team-view">
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="card h-100">
+                        <div class="card-header bg-white py-3 border-0 d-flex justify-content-between">
+                            <h5 class="fw-bold mb-0">My Team</h5>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th class="ps-4">Name</th>
+                                        <th>Role</th>
+                                        <th>Projects</th>
+                                        <th>Hours</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for member in team %}
+                                    <tr>
+                                        <td class="ps-4 fw-bold">{{ member.name }}</td>
+                                        <td class="small text-muted">{{ member.designation }}</td>
+                                        <td>{{ member.projects }}</td>
+                                        <td>{{ member.hours }}</td>
+                                        <td>
+                                            {% if member.hours > 240 %}
+                                                <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill">Overloaded</span>
+                                            {% else %}
+                                                <span class="badge bg-success bg-opacity-10 text-success rounded-pill">Balanced</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% else %}
+                                    <tr><td colspan="5" class="text-center py-5 text-muted">No team members found.</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card bg-dark text-white p-4 h-100" style="background: linear-gradient(135deg, #203a43, #2c5364);">
+                        <h5 class="fw-bold mb-4"><i class="fa fa-user-plus me-2"></i>Onboard Employee</h5>
+                        <form method="POST">
+                            <input type="hidden" name="add_employee" value="true">
+                            <div class="mb-2"><input type="text" name="username" class="form-control bg-white bg-opacity-10 border-0 text-white" placeholder="Username" required></div>
+                            <div class="mb-2"><input type="text" name="designation" class="form-control bg-white bg-opacity-10 border-0 text-white" placeholder="Designation" required></div>
+                            <div class="row mb-2">
+                                <div class="col"><input type="text" name="mobile" class="form-control bg-white bg-opacity-10 border-0 text-white" placeholder="Mobile"></div>
+                                <div class="col"><input type="text" name="location" class="form-control bg-white bg-opacity-10 border-0 text-white" placeholder="Location"></div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col"><input type="number" name="projects" class="form-control bg-white bg-opacity-10 border-0 text-white" placeholder="Projects" value="2"></div>
+                                <div class="col"><input type="number" name="hours" class="form-control bg-white bg-opacity-10 border-0 text-white" placeholder="Hours" value="160"></div>
+                            </div>
+                            <button type="submit" class="btn btn-light w-100 fw-bold text-dark">Create & Generate Login</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="profile-view" class="d-none">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="fw-bold mb-0">My Profile</h3>
+                <button class="btn btn-outline-dark rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                    <i class="fa fa-pen me-2"></i>Edit Details
+                </button>
+            </div>
+            <div class="card position-relative overflow-hidden mb-4">
+                <div class="profile-header-bg"></div>
+                <div class="profile-avatar">{{ user.username[0]|upper }}</div>
+                <div class="card-body pt-5 mt-4 px-5 pb-5">
+                    <div class="row"><div class="col-md-12 mb-4"><h2 class="fw-bold">{{ user.username|capitalize }}</h2><p class="text-muted">Manager - {{ user.department }}</p></div></div>
+                    <div class="row g-4">
+                        <div class="col-md-4"><label class="small text-muted fw-bold text-uppercase">ID</label><div class="fs-5 fw-medium">KW-{{ user.id }}MGR</div></div>
+                        <div class="col-md-4"><label class="small text-muted fw-bold text-uppercase">Designation</label><div class="fs-5 fw-medium">{{ my_data.designation }}</div></div>
+                        <div class="col-md-4"><label class="small text-muted fw-bold text-uppercase">Joined</label><div class="fs-5 fw-medium">{{ my_data.joining_date.strftime('%b %d, %Y') }}</div></div>
+                        <div class="col-md-4"><label class="small text-muted fw-bold text-uppercase">Email</label><div class="fs-5 fw-medium">{{ user.username }}@keepwise.com</div></div>
+                        <div class="col-md-4"><label class="small text-muted fw-bold text-uppercase">Location</label><div class="fs-5 fw-medium">{{ my_data.location }}</div></div>
+                        <div class="col-md-4"><label class="small text-muted fw-bold text-uppercase">Mobile</label><div class="fs-5 fw-medium">{{ my_data.mobile }}</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="editProfileModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow">
+                    <div class="modal-header border-0 pb-0"><h5 class="modal-title fw-bold">Update My Contact Info</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                    <div class="modal-body p-4">
+                        <form method="POST">
+                            <input type="hidden" name="update_profile" value="true">
+                            <div class="mb-3"><label class="form-label small fw-bold text-muted">Mobile</label><input type="text" name="mobile" class="form-control" value="{{ my_data.mobile }}"></div>
+                            <div class="mb-4"><label class="form-label small fw-bold text-muted">Location</label><input type="text" name="location" class="form-control" value="{{ my_data.location }}"></div>
+                            <button type="submit" class="btn btn-dark w-100 rounded-pill">Save Changes</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showSection(sectionId) {
+            document.getElementById('team-view').classList.add('d-none');
+            document.getElementById('profile-view').classList.add('d-none');
+            document.getElementById('nav-team').classList.remove('active');
+            document.getElementById('nav-profile').classList.remove('active');
+            document.getElementById(sectionId + '-view').classList.remove('d-none');
+            document.getElementById('nav-' + sectionId).classList.add('active');
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
